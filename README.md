@@ -2,7 +2,7 @@
 
 A Mastermind game for the browser, with an optional helper that plays nearly optimally. The helper suggests your next guess, shows how many codes are still possible, projects what any guess would achieve, and rates your guesses chess.com-style, from *Brilliant* to *Blunder*.
 
-**[Play it →](#)** · **[Read the analysis →](docs/ANALYSIS.md)**
+**[Play it →](https://mastermind-game.johannnbeskow.workers.dev)** · **[Read the analysis →](docs/ANALYSIS.md)**
 
 ![The game with the history, the helper and move ratings open](docs/screenshot.png)
 
