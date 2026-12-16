@@ -1,0 +1,9 @@
+---
+import Layout from "../layouts/Layout.astro";
+import MastermindGame from "../components/MastermindGame";
+---
+
+<Layout>
+  <!-- client:only: the game needs localStorage, a random secret and Web Workers, none of which exist at build time -->
+  <MastermindGame client:only="react" />
+</Layout>
