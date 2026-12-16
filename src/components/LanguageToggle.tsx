@@ -7,12 +7,12 @@ interface LanguageToggleProps {
   onChange: (language: Language) => void;
 }
 
-/** Always-visible ES/EN switch in the top-right corner. */
+/** ES/EN switch, shown in the top-right corner. */
 export default function LanguageToggle({ language, onChange }: LanguageToggleProps) {
   const { t } = useTranslation();
   return (
     <div
-      className="fixed top-3 right-3 z-30 flex rounded-full border border-line bg-board/90 p-0.5 text-[11px] font-semibold backdrop-blur"
+      className="flex rounded-full border border-line bg-board/90 p-0.5 text-[11px] font-semibold backdrop-blur"
       role="radiogroup"
       aria-label={t("settings.language")}
     >

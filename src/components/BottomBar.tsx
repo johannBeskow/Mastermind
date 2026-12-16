@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { PEG_COLORS } from "../lib/mastermind/palette";
+import FeedbackLegend from "./FeedbackLegend";
 
 interface BottomBarProps {
   colors: number;
@@ -25,6 +26,10 @@ export default function BottomBar({
   const { t } = useTranslation();
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-bar-line bg-bar">
+      {/* Pin legend in the bottom-left corner (desktop; mobile shows it under the board). */}
+      <div className="absolute top-1/2 left-4 hidden -translate-y-1/2 lg:block">
+        <FeedbackLegend />
+      </div>
       <div className="mx-auto flex max-w-3xl items-center justify-center gap-1 px-2 py-2.5 sm:gap-3 sm:py-3">
         <button
           type="button"

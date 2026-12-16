@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { initI18n } from "../i18n";
 import Board from "./Board";
 import LanguageToggle from "./LanguageToggle";
+import Tutorial from "./Tutorial";
+import FeedbackLegend from "./FeedbackLegend";
 import BottomBar from "./BottomBar";
 import HelperPanel from "./HelperPanel";
 import HistoryPanel from "./HistoryPanel";
@@ -30,6 +32,22 @@ const HISTORY_WIDTH = 280;
 export default function MastermindGame() {
   const [settings, setSettings] = useState<GameSettings>(loadSettings);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // The tutorial opens by itself on the first visit only.
+  const [tutorialOpen, setTutorialOpen] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("mastermind:tutorial-seen") !== "true";
+    } catch {
+      return false;
+    }
+  });
+  const closeTutorial = useCallback(() => {
+    setTutorialOpen(false);
+    try {
+      localStorage.setItem("mastermind:tutorial-seen", "true");
+    } catch {
+      // Only means it will show again next visit.
+    }
+  }, []);
   const game = useMastermind(settings);
   const { state, newGame, place, backspace, move, submit } = game;
 
@@ -43,7 +61,7 @@ export default function MastermindGame() {
 
   useEffect(() => saveSettings(settings), [settings]);
 
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   useEffect(() => {
     if (i18n.language !== settings.language) void i18n.changeLanguage(settings.language);
     document.documentElement.lang = settings.language;
@@ -165,7 +183,7 @@ export default function MastermindGame() {
 
   // Keyboard: 1–8 place colors, arrows move, Backspace/Delete clear, Enter submits.
   useEffect(() => {
-    if (settingsOpen) return;
+    if (settingsOpen || tutorialOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const n = Number(e.key);
@@ -187,7 +205,7 @@ export default function MastermindGame() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [settingsOpen, state.rules, playing, helperActive, place, backspace, move, submit, newGame]);
+  }, [settingsOpen, tutorialOpen, state.rules, playing, helperActive, place, backspace, move, submit, newGame]);
 
   const GAP = 16; // gap-4
   const STRIP = 44; // collapsed panel (w-11)
@@ -215,6 +233,9 @@ export default function MastermindGame() {
             onRestart={restart}
             analysis={analysisActive ? analysis : undefined}
           />
+          <div className="mt-3 lg:hidden">
+            <FeedbackLegend compact />
+          </div>
         </div>
 
         {helperActive && (
@@ -248,7 +269,20 @@ export default function MastermindGame() {
         </aside>
       </main>
 
-      <LanguageToggle language={settings.language} onChange={(language) => updateSettings({ language })} />
+      <div className="fixed top-3 right-3 z-30 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setTutorialOpen(true)}
+          className="flex h-7 w-7 items-center justify-center rounded-full border border-line bg-board/90 text-xs font-bold text-ink-soft backdrop-blur transition hover:text-ink"
+          aria-label={t("tutorial.open")}
+          title={t("tutorial.open")}
+        >
+          ?
+        </button>
+        <LanguageToggle language={settings.language} onChange={(language) => updateSettings({ language })} />
+      </div>
+
+      {tutorialOpen && <Tutorial settings={state.rules} onClose={closeTutorial} />}
 
       <BottomBar
         colors={state.rules.colors}
